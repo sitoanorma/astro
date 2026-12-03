@@ -1,0 +1,26 @@
+---
+/**
+ * Banner dei cookie senza l'integrazione: mettilo in <head> nel layout, prima degli altri script.
+ * Con l'integrazione sitoanorma() attiva (inject predefinito) non serve.
+ */
+import type { Config, GoogleConsentModeOptions } from '@sitoanorma/cookie-banner';
+import { headScript, serializableConfig } from '../dist/head.js';
+
+interface Props {
+  /** Configurazione del banner; le opzioni che sono funzioni non arrivano nella pagina. */
+  config?: Config;
+  /** Default di Google Consent Mode v2 inline. */
+  consentMode?: boolean | GoogleConsentModeOptions;
+  /** Nonce CSP per lo script inline. */
+  nonce?: string;
+}
+
+const { config = {}, consentMode = false, nonce } = Astro.props;
+const code = headScript({ config: serializableConfig(config).config, consentMode });
+---
+<script is:inline nonce={nonce} set:html={code} />
+<script>
+  import { init } from '@sitoanorma/cookie-banner';
+  const c = window.legalConsentConfig;
+  if (c !== false) init(c || {});
+</script>

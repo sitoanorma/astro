@@ -1,0 +1,25 @@
+---
+import CookiePreferencesLink from '@sitoanorma/astro/CookiePreferencesLink.astro';
+import CompanyInfo from '@sitoanorma/astro/CompanyInfo.astro';
+import '@sitoanorma/embed/css';
+---
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <title>Esempio</title>
+    <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-TEST123"></script>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-TEST123');
+    </script>
+  </head>
+  <body>
+    <slot />
+    <footer>
+      <CompanyInfo name="Esempio" legalForm="S.r.l." vat="01234567890" address="Via Roma 1, Milano" pec="esempio@pec.it" as="address" />
+      <CookiePreferencesLink />
+    </footer>
+  </body>
+</html>

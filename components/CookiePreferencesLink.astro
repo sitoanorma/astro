@@ -1,0 +1,8 @@
+---
+/** Comando per riaprire le scelte sui cookie (data-legal-action="reopen"). Il testo si cambia con lo slot. */
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = HTMLAttributes<'button'>;
+const { type = 'button', ...rest } = Astro.props;
+---
+<button type={type} data-legal-action="reopen" {...rest}><slot>Preferenze cookie</slot></button>

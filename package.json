@@ -1,0 +1,74 @@
+{
+  "name": "@sitoanorma/astro",
+  "version": "0.12.0",
+  "description": "Integrazione Astro per il banner dei cookie di SitoANorma: config e Consent Mode nell'head, marcatura dei tracker in build, componenti per dati societari, preferenze ed embed.",
+  "license": "MIT",
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./CookieBanner.astro": "./components/CookieBanner.astro",
+    "./CookiePreferencesLink.astro": "./components/CookiePreferencesLink.astro",
+    "./CompanyInfo.astro": "./components/CompanyInfo.astro",
+    "./Embed.astro": "./components/Embed.astro",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "components",
+    "README.md",
+    "README.en.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "sitoanorma",
+    "astro",
+    "astro-integration",
+    "withastro",
+    "astro-component",
+    "cookie",
+    "cookie-banner",
+    "consent",
+    "consent-mode",
+    "gdpr",
+    "garante-privacy",
+    "data-legal"
+  ],
+  "homepage": "https://sitoanorma.it",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SitoANorma/pacchetti.git",
+    "directory": "packages/astro"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test:unit": "node --test test/",
+    "example": "npm run build && cd example && astro build"
+  },
+  "peerDependencies": {
+    "@sitoanorma/cookie-banner": ">=0.19.0 <1",
+    "@sitoanorma/embed": ">=0.14.0 <1",
+    "astro": ">=5.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@sitoanorma/embed": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@sitoanorma/cookie-banner": "file:../../../banner-js",
+    "@sitoanorma/embed": "^0.14.0",
+    "astro": "^7.0.0"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "author": "Magazzini UFO"
+}

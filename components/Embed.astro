@@ -1,0 +1,25 @@
+---
+/**
+ * Video o mappa che si carica solo dopo il consenso: wrapper di <sa-embed> (@sitoanorma/embed, da installare a parte).
+ * Il CSS si importa una volta nel layout: import '@sitoanorma/embed/css'.
+ */
+interface Props {
+  provider: 'youtube' | 'vimeo' | 'maps' | 'generic';
+  videoId?: string;
+  src?: string;
+  /** Ricerca per Google Maps. */
+  q?: string;
+  title: string;
+  category?: 'preferences' | 'analytics' | 'marketing';
+  poster?: string;
+  /** Proporzioni, es. "16/9". */
+  aspect?: string;
+  class?: string;
+}
+
+const { provider, videoId, src, q, title, category, poster, aspect, class: cls } = Astro.props;
+---
+<sa-embed provider={provider} video-id={videoId} src={src} q={q} title={title} category={category} poster={poster} aspect={aspect} class={cls}><slot /></sa-embed>
+<script>
+  import '@sitoanorma/embed';
+</script>

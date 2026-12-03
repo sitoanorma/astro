@@ -1,0 +1,9 @@
+---
+/** Dati societari con data-legal="company-info" e data-legal-field (standard data-legal). */
+import { companyInfoHtml, type CompanyInfoData, type CompanyHtmlOptions } from '../dist/company.js';
+
+type Props = CompanyInfoData & CompanyHtmlOptions;
+const { lang, labels, as, separator, class: cls, ...data } = Astro.props;
+const html = companyInfoHtml(data, { lang, labels, as, separator, class: cls });
+---
+<Fragment set:html={html} />
