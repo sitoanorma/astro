@@ -1,0 +1,46 @@
+name: Pubblica su npm
+
+# A ogni tag v* (es. v<versione>): controlli, build e pubblicazione con npm Trusted Publishing (OIDC) e provenance.
+# Nessun token nel repository: il pacchetto va collegato a questo repository e a questo workflow nelle impostazioni
+# "Trusted Publisher" su npmjs.com.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Il tag corrisponde alla versione di package.json
+        run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm run test:unit
+
+  publish:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      # Trusted Publishing richiede npm 11.5.1 o successivo.
+      - run: npm install -g npm@latest
+      - run: npm --version
+      - run: npm ci
+      - run: npm run build
+      - run: npm publish --provenance --access public

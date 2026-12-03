@@ -40,14 +40,14 @@
   "homepage": "https://sitoanorma.it",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/SitoANorma/pacchetti.git",
-    "directory": "packages/astro"
+    "url": "git+https://github.com/sitoanorma/astro.git"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json",
-    "test:unit": "node --test test/",
-    "example": "npm run build && cd example && astro build"
+    "test:unit": "node --test \"test/**/*.test.*\"",
+    "example": "npm run build && cd example && astro build",
+    "test": "npm run typecheck && npm run build && npm run test:unit"
   },
   "peerDependencies": {
     "@sitoanorma/cookie-banner": ">=0.19.0 <1",
@@ -60,9 +60,13 @@
     }
   },
   "devDependencies": {
-    "@sitoanorma/cookie-banner": "file:../../../banner-js",
-    "@sitoanorma/embed": "^0.14.0",
-    "astro": "^7.0.0"
+    "@sitoanorma/cookie-banner": "^0.19.0",
+    "@types/node": "^24.0.0",
+    "astro": "^7.0.0",
+    "axe-core": "4.13.0",
+    "esbuild": "0.28.2",
+    "playwright-core": "1.63.0",
+    "typescript": "6.0.3"
   },
   "engines": {
     "node": ">=22.18"
@@ -70,5 +74,8 @@
   "publishConfig": {
     "access": "public"
   },
-  "author": "Magazzini UFO"
+  "author": "Magazzini UFO",
+  "bugs": {
+    "url": "https://github.com/sitoanorma/astro/issues"
+  }
 }

@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://sitoanorma.it/?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=astro">
-    <img src="https://raw.githubusercontent.com/SitoANorma/cookie-banner/main/.github/logo.svg" alt="SitoANorma" width="72" height="72">
+    <img src="https://raw.githubusercontent.com/sitoanorma/astro/main/.github/logo.svg" alt="SitoANorma" width="72" height="72">
   </a>
 </p>
 
@@ -21,7 +21,7 @@
 - Carica il banner [`@sitoanorma/cookie-banner`](https://www.npmjs.com/package/@sitoanorma/cookie-banner) dal bundle del
   sito: nessun CDN.
 - **autoMark**: in build trova script e iframe di tracker noti (GA4, Google Tag Manager, Meta Pixel, YouTube…) e li
-  riscrive con il markup [data-legal](https://github.com/SitoANorma/cookie-banner) che li blocca fino al consenso.
+  riscrive con il markup [data-legal](https://github.com/sitoanorma/cookie-banner) che li blocca fino al consenso.
 - Componenti `<CookieBanner/>`, `<CookiePreferencesLink/>`, `<CompanyInfo/>`, `<Embed/>`.
 
 English: [README.en.md](README.en.md)
@@ -65,7 +65,7 @@ Non servono altre modifiche ai layout: l'integrazione aggiunge a ogni pagina lo 
 
 | Opzione | Tipo | Predefinito | Effetto |
 | --- | --- | --- | --- |
-| `banner` | `Config` | `{}` | Configurazione del banner, la stessa di `init()` ([opzioni](https://github.com/SitoANorma/cookie-banner#opzioni)). |
+| `banner` | `Config` | `{}` | Configurazione del banner, la stessa di `init()` ([opzioni](https://github.com/sitoanorma/cookie-banner#opzioni)). |
 | `consentMode` | `boolean \| { waitForUpdate, adsDataRedaction, urlPassthrough }` | `false` | Scrive inline il default di Consent Mode v2 (tutto negato) e attiva `googleConsentMode` nel banner. |
 | `autoMark` | `boolean \| { trackers, exclude }` | `false` | Marca in build i tracker noti; vedi sotto. |
 | `embedThumbnails` | `boolean` | `false` | Scarica in build le miniature di YouTube e Vimeo per i `<sa-embed>` senza `poster`. |
