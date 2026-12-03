@@ -1,0 +1,5 @@
+# Changelog
+
+## [0.12.0] - 2026-12-03
+
+Prima versione pubblica.

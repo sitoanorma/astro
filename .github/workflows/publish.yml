@@ -44,3 +44,19 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm publish --provenance --access public
+
+  release:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Release su GitHub con le note del CHANGELOG
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          awk -v v="$v" '$0 ~ "^## \[" v "\]" {f=1; next} /^## \[/ {f=0} f' CHANGELOG.md > note.md
+          [ -s note.md ] || echo "Versione $v." > note.md
+          gh release create "$GITHUB_REF_NAME" --title "$v" --notes-file note.md --verify-tag
