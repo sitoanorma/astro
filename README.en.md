@@ -13,7 +13,7 @@
 
 <p align="center">
   <a href="https://www.npmjs.com/package/@sitoanorma/astro"><img src="https://img.shields.io/npm/v/@sitoanorma/astro?color=1a56db" alt="npm"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/npm/l/@sitoanorma/astro?color=1a56db" alt="MIT license"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/npm/l/@sitoanorma/astro?color=1a56db" alt="FSL-1.1-MIT license"></a>
 </p>
 
 - Adds the banner configuration to every page and, if requested, the **Google Consent Mode v2** default, before any
@@ -244,4 +244,4 @@ responsibility of the site owner.
 
 ## License
 
-MIT © Magazzini UFO
+Source-available ([FSL-1.1-MIT](LICENSE)) © [Magazzini UFO](https://magazziniufo.it): free to use on your own sites and projects, not allowed to be offered as a competing product or service; every version becomes MIT after 2 years.
