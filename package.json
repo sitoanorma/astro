@@ -2,7 +2,7 @@
   "name": "@sitoanorma/astro",
   "version": "0.12.0",
   "description": "Integrazione Astro per il banner dei cookie di SitoANorma: config e Consent Mode nell'head, marcatura dei tracker in build, componenti per dati societari, preferenze ed embed.",
-  "license": "FSL-1.1-MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "types": "./dist/index.d.ts",
   "exports": {

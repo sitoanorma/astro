@@ -13,7 +13,7 @@
 
 <p align="center">
   <a href="https://www.npmjs.com/package/@sitoanorma/astro"><img src="https://img.shields.io/npm/v/@sitoanorma/astro?color=1a56db" alt="npm"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/npm/l/@sitoanorma/astro?color=1a56db" alt="Licenza FSL-1.1-MIT"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licenza-PolyForm_Shield-1a56db" alt="Licenza PolyForm Shield 1.0.0"></a>
 </p>
 
 - Inserisce in ogni pagina la configurazione del banner e, se richiesto, il default di **Google Consent Mode v2**, prima
@@ -248,4 +248,5 @@ responsabilità del titolare del sito.
 
 ## Licenza
 
-Source-available ([FSL-1.1-MIT](LICENSE)) © [Magazzini UFO](https://magazziniufo.it): uso libero sui propri siti e progetti, vietato offrirlo come prodotto o servizio concorrente; ogni versione diventa MIT dopo 2 anni.
+[PolyForm Shield 1.0.0](LICENSE) © [Magazzini UFO](https://magazziniufo.it): codice visibile, uso libero nei propri siti e in quelli dei clienti, anche per
+lavoro. Non si può usare per realizzare un prodotto concorrente, nemmeno gratuito.
