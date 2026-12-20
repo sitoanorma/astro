@@ -123,6 +123,9 @@ con i servizi di `banner.services` più quelli trovati nel sito, e stampa un rie
 | `vimeo` | marketing | iframe `player.vimeo.com/video` |
 | `google-maps` | preferences | iframe `google.…/maps/embed` |
 
+Dalle pagine spariscono anche i `<link>` con `preconnect`, `dns-prefetch`, `preload`, `prefetch` e `modulepreload` verso questi
+servizi: il browser li contatterebbe prima della scelta. Per tenerne uno aggiungi `data-automark="off"`.
+
 Restano come sono:
 
 - gli elementi che hanno già `data-legal-category`, quelli con `data-automark="off"`, il contenuto di `<noscript>` e dei

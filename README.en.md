@@ -126,6 +126,9 @@ It then writes the service declaration (`<script type="application/json" data-le
 | `vimeo` | marketing | iframe `player.vimeo.com/video` |
 | `google-maps` | preferences | iframe `google.…/maps/embed` |
 
+`<link>` tags with `preconnect`, `dns-prefetch`, `preload`, `prefetch` and `modulepreload` to these services are removed too:
+the browser would contact them before the choice. To keep one, add `data-automark="off"`.
+
 Left unchanged:
 
 - elements that already have `data-legal-category`, those with `data-automark="off"`, the content of `<noscript>` and of

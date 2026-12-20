@@ -1,8 +1,10 @@
 /**
  * autoMark: trova nell'HTML script e iframe di tracker noti non ancora marcati e li riscrive con il markup data-legal
- * (type="text/plain", data-legal-src, data-legal-category, data-legal-service). Funzioni pure, senza DOM.
+ * (type="text/plain", data-legal-src, data-legal-category, data-legal-service). Toglie anche i <link> che aprono in anticipo
+ * una connessione con i fornitori bloccati. Funzioni pure, senza DOM.
  */
 import type { Service } from '@sitoanorma/cookie-banner';
+import { hintBlocker } from './hints.ts';
 import { TRACKERS, serviceOf, type Tracker } from './trackers.ts';
 
 export interface AutoMarkOptions {
@@ -36,8 +38,11 @@ interface Attr {
 const ATTR_RE = /([^\s"'>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
 const JS_TYPES = new Set(['', 'text/javascript', 'application/javascript', 'module', 'text/ecmascript', 'application/ecmascript']);
 const CONSENT_DEFAULT_RE = /gtag\(\s*['"]consent['"]\s*,\s*['"]default['"]/;
-/** Commenti e <noscript> restano intatti; poi script completi e tag di apertura degli iframe. */
-const TOKEN_RE = /<!--[\s\S]*?-->|<noscript\b[\s\S]*?<\/noscript\s*>|<script\b([^>]*)>([\s\S]*?)<\/script\s*>|<iframe\b([^>]*)>/gi;
+/**
+ * Commenti, <noscript>, <textarea> e <style> restano intatti; poi script completi, tag di apertura degli iframe, <link> e i
+ * confini dei <template>, dove i <link> non si toccano perché il browser non li segue.
+ */
+const TOKEN_RE = /<!--[\s\S]*?-->|<(noscript|textarea|style)(?=[\s/>])[\s\S]*?<\/\1\s*>|<script\b([^>]*)>([\s\S]*?)<\/script\s*>|<iframe\b([^>]*)>|<link(?=[\s/>])((?:[^>"']|"[^"]*"|'[^']*')*)>|<(\/?)template(?=[\s/>])[^>]*>/gi;
 
 export function parseAttrs(s: string): Attr[] {
   const out: Attr[] = [];
@@ -104,7 +109,19 @@ export function autoMark(html: string, options: AutoMarkOptions = {}): AutoMarkR
   const changes: AutoMarkChange[] = [];
   const warnings: string[] = [];
 
-  const out = html.replace(TOKEN_RE, (whole, sAttrs: string | undefined, body: string | undefined, fAttrs: string | undefined) => {
+  const blockedHint = hintBlocker(table);
+  let templates = 0;
+
+  const out = html.replace(TOKEN_RE, (whole, _raw: string | undefined, sAttrs: string | undefined, body: string | undefined, fAttrs: string | undefined, lAttrs: string | undefined, closing: string | undefined) => {
+    if (closing !== undefined) {
+      templates = closing ? Math.max(0, templates - 1) : templates + 1;
+      return whole;
+    }
+    if (lAttrs !== undefined) {
+      if (templates) return whole;
+      const attrs = parseAttrs(lAttrs);
+      return !skipped(attrs) && blockedHint(get(attrs, 'rel') ?? '', get(attrs, 'href') ?? '') ? '' : whole;
+    }
     if (sAttrs !== undefined) {
       const attrs = parseAttrs(sAttrs);
       if (skipped(attrs)) return whole;

@@ -88,3 +88,31 @@ test('riepilogo per il log', () => {
     '  youtube: 1',
   ]);
 });
+
+test('<link> anticipati verso i fornitori bloccati: via; gli altri identici', () => {
+  const gone = [
+    '<link rel="preconnect" href="https://www.googletagmanager.com">', "<link rel='dns-prefetch' href='//connect.facebook.net' />", '<LINK href=https://static.hotjar.com rel=PREFETCH crossorigin>',
+    '<link rel="preload" as="script" href="https://www.clarity.ms/tag/x" title="a > b">', '<link rel="modulepreload" href="https://mio.example/t.js">', '<link\nrel="preconnect nofollow"\nhref="https://i.ytimg.com">',
+  ];
+  const kept = [
+    '<link rel="stylesheet" href="/app.css">', '<link rel="preload" href="/mio.example/t.js" as="script">', '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>', '<link rel=me href="https://www.youtube.com/@noi">',
+    '<link rel="canonical" href="https://esempio.it/">', '<link rel="preconnect" href="https://nonclarity.ms">', '<link rel="preconnect" href="https://vimeocdn.com">', '<link rel="preconnect" href="https://www.youtube.com" data-automark="off">', '<link-card rel="preconnect" href="https://www.youtube.com"></link-card>',
+  ];
+  const hint = gone[0]!;
+  const inside = [`<!-- ${hint} -->`, `<script>var a='${hint.replaceAll('"', '\\"')}';</script>`, `<style>/* ${hint} */</style>`, `<textarea>${hint}</textarea>`, `<template><template></template>${hint}</template>`, `<noscript>${hint}</noscript>`];
+  const options = { trackers: [{ id: 'mio', category: 'analytics' as const, service: { name: 'Mio' }, src: [/mio\.example/] }], exclude: ['vimeo'] };
+  const r = autoMark([...gone, ...kept, ...inside, hint].join(''), options);
+  assert.equal(r.html, [...kept, ...inside].join(''));
+  assert.equal(r.changes.length, 0);
+  // gli script dentro <template> si bloccano ancora, quelli scritti in una <textarea> sono testo
+  const s = '<script src="https://static.hotjar.com/a.js"></script>';
+  assert.match(autoMark(`<template>${s}</template>`).html, /data-legal-src/);
+  assert.equal(autoMark(`<textarea>${s}</textarea>`).html, `<textarea>${s}</textarea>`);
+});
+
+test('pagina grande con tag rotti: tempo contenuto', () => {
+  const page = '<link rel="preconnect" href="https://www.youtube.com'.repeat(2000) + '<p>x</p><link rel="icon" href="/i.png">'.repeat(40000);
+  const start = performance.now();
+  autoMark(page);
+  assert.ok(performance.now() - start < 3000);
+});
