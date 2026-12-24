@@ -1,5 +1,5 @@
 /**
- * autoMark: trova nell'HTML script e iframe di tracker noti non ancora marcati e li riscrive con il markup data-legal
+ * autoMark: trova nell'HTML script, iframe e immagini pixel di tracker noti non ancora marcati e li riscrive con il markup data-legal
  * (type="text/plain", data-legal-src, data-legal-category, data-legal-service). Toglie anche i <link> che aprono in anticipo
  * una connessione con i fornitori bloccati. Funzioni pure, senza DOM.
  */
@@ -17,8 +17,8 @@ export interface AutoMarkOptions {
 export interface AutoMarkChange {
   service: string;
   category: string;
-  element: 'script' | 'iframe';
-  /** Indirizzo dello script o dell'iframe; vuoto per gli script inline. */
+  element: 'script' | 'iframe' | 'img';
+  /** Indirizzo dell'elemento; vuoto per gli script inline. */
   src: string;
 }
 
@@ -38,11 +38,27 @@ interface Attr {
 const ATTR_RE = /([^\s"'>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
 const JS_TYPES = new Set(['', 'text/javascript', 'application/javascript', 'module', 'text/ecmascript', 'application/ecmascript']);
 const CONSENT_DEFAULT_RE = /gtag\(\s*['"]consent['"]\s*,\s*['"]default['"]/;
+/** Con il default di Consent Mode nello stesso script restano attivi solo questi: tutto il resto si blocca. */
+const CONSENT_SAFE = new Set(['google-analytics', 'google-ads']);
 /**
- * Commenti, <noscript>, <textarea> e <style> restano intatti; poi script completi, tag di apertura degli iframe, <link> e i
- * confini dei <template>, dove i <link> non si toccano perché il browser non li segue.
+ * Uno script bloccato parte a pagina pronta, quando DOMContentLoaded e load sono già passati: chi li aspetta non girerebbe mai.
+ * Se l'evento è passato la funzione si chiama subito (stesso testo dei pacchetti backend).
  */
-const TOKEN_RE = /<!--[\s\S]*?-->|<(noscript|textarea|style)(?=[\s/>])[\s\S]*?<\/\1\s*>|<script\b([^>]*)>([\s\S]*?)<\/script\s*>|<iframe\b([^>]*)>|<link(?=[\s/>])((?:[^>"']|"[^"]*"|'[^']*')*)>|<(\/?)template(?=[\s/>])[^>]*>/gi;
+const adaptListeners = (code: string): string =>
+  code
+    .replace(/(?<![\w$.])(?:document|window)\.addEventListener\(\s*(['"])DOMContentLoaded\1\s*,/g, () => '(function(e,f){"loading"===document.readyState?document.addEventListener(e,f):f.call(document,new Event(e))})("DOMContentLoaded",')
+    .replace(/(?<![\w$.])window\.addEventListener\(\s*(['"])load\1\s*,/g, () => '(function(e,f){"complete"===document.readyState?f.call(window,new Event(e)):window.addEventListener(e,f)})("load",');
+/**
+ * Commenti, <textarea> e <style> restano intatti; poi script completi, tag di apertura di iframe e immagini, <link> e i
+ * confini dei <template>, dove i <link> non si toccano perché il browser non li segue. Il contenuto di <noscript> si tratta
+ * come il resto: senza JavaScript il visitatore non può scegliere, quindi il fornitore non va contattato.
+ * Un ">" tra virgolette non chiude il tag; se le virgolette sono spaiate vale il primo ">".
+ */
+const ATTRS = `((?:[^>"']|"[^"]*"|'[^']*')*|[^>]*)`;
+const TOKEN_RE = new RegExp(
+  `<!--[\\s\\S]*?-->|<(textarea|style)(?=[\\s/>])[\\s\\S]*?</\\1\\s*>|<script(?=[\\s/>])${ATTRS}>([\\s\\S]*?)</script\\s*>|<iframe(?=[\\s/>])${ATTRS}>|<link(?=[\\s/>])((?:[^>"']|"[^"]*"|'[^']*')*)>|<img(?=[\\s/>])${ATTRS}>|<(/?)template(?=[\\s/>])[^>]*>`,
+  'gi',
+);
 
 export function parseAttrs(s: string): Attr[] {
   const out: Attr[] = [];
@@ -82,10 +98,11 @@ export function trackerTable(o: AutoMarkOptions = {}): Tracker[] {
 }
 
 function match(list: RegExp[] | undefined, text: string): boolean {
-  return !!list?.some((re) => re.test(text));
+  // Con il flag g o y la ricerca riprenderebbe da dove si era fermata.
+  return !!list?.some((re) => ((re.lastIndex = 0), re.test(text)));
 }
 
-export function findTracker(table: Tracker[], kind: 'src' | 'inline' | 'iframe', text: string): Tracker | undefined {
+export function findTracker(table: Tracker[], kind: 'src' | 'inline' | 'iframe' | 'pixel', text: string): Tracker | undefined {
   return table.find((t) => match(t[kind], text));
 }
 
@@ -112,7 +129,9 @@ export function autoMark(html: string, options: AutoMarkOptions = {}): AutoMarkR
   const blockedHint = hintBlocker(table);
   let templates = 0;
 
-  const out = html.replace(TOKEN_RE, (whole, _raw: string | undefined, sAttrs: string | undefined, body: string | undefined, fAttrs: string | undefined, lAttrs: string | undefined, closing: string | undefined) => {
+  // Dopo l'ultimo > non c'è nessun tag chiuso: cercarlo costerebbe tempo quadratico su pagine troncate.
+  const end = html.lastIndexOf('>') + 1;
+  const out = html.slice(0, end).replace(TOKEN_RE, (whole, _raw: string | undefined, sAttrs: string | undefined, body: string | undefined, fAttrs: string | undefined, lAttrs: string | undefined, iAttrs: string | undefined, closing: string | undefined) => {
     if (closing !== undefined) {
       templates = closing ? Math.max(0, templates - 1) : templates + 1;
       return whole;
@@ -122,6 +141,15 @@ export function autoMark(html: string, options: AutoMarkOptions = {}): AutoMarkR
       const attrs = parseAttrs(lAttrs);
       return !skipped(attrs) && blockedHint(get(attrs, 'rel') ?? '', get(attrs, 'href') ?? '') ? '' : whole;
     }
+    if (iAttrs !== undefined) {
+      const attrs = parseAttrs(iAttrs.replace(/\/\s*$/, ''));
+      const src = get(attrs, 'src');
+      const t = src && !skipped(attrs) ? findTracker(table, 'pixel', src) : undefined;
+      if (!t) return whole;
+      changes.push({ service: t.id, category: t.category, element: 'img', src: src! });
+      const rest = attrs.filter((a) => a.name.toLowerCase() !== 'srcset');
+      return `<img${serialize(mark(rest, t, [{ name: 'data-legal-src', value: src!, quote: '"' }]))}>`;
+    }
     if (sAttrs !== undefined) {
       const attrs = parseAttrs(sAttrs);
       if (skipped(attrs)) return whole;
@@ -129,9 +157,12 @@ export function autoMark(html: string, options: AutoMarkOptions = {}): AutoMarkR
       if (!JS_TYPES.has(type)) return whole;
       const src = get(attrs, 'src');
       const text = body ?? '';
-      const t = src ? findTracker(table, 'src', src) : findTracker(table, 'inline', text);
+      let t = src ? findTracker(table, 'src', src) : findTracker(table, 'inline', text);
       if (!t) return whole;
-      if (!src && (CONSENT_DEFAULT_RE.test(text) || text.includes('legalConsentConfig'))) {
+      const config = !src && text.includes('legalConsentConfig');
+      const other = !src && !config && CONSENT_DEFAULT_RE.test(text) ? findTracker(table.filter((x) => !CONSENT_SAFE.has(x.id)), 'inline', text) : undefined;
+      if (other) t = other;
+      else if (config || (!src && CONSENT_DEFAULT_RE.test(text))) {
         warnings.push(`${t.id}: script inline con il default di Consent Mode, lasciato attivo; separa il default dal tag.`);
         return whole;
       }
@@ -139,7 +170,7 @@ export function autoMark(html: string, options: AutoMarkOptions = {}): AutoMarkR
       if (type === 'module') extra.push({ name: 'data-legal-type', value: 'module', quote: '"' });
       if (src) extra.push({ name: 'data-legal-src', value: src, quote: '"' });
       changes.push({ service: t.id, category: t.category, element: 'script', src: src ?? '' });
-      return `<script${serialize(mark(attrs, t, extra))}>${text}</script>`;
+      return `<script${serialize(mark(attrs, t, extra))}>${src ? text : adaptListeners(text)}</script>`;
     }
     if (fAttrs !== undefined) {
       const attrs = parseAttrs(fAttrs.replace(/\/\s*$/, ''));
@@ -152,7 +183,7 @@ export function autoMark(html: string, options: AutoMarkOptions = {}): AutoMarkR
       return `<iframe${serialize(mark(attrs, t, [{ name: 'data-legal-src', value: src, quote: '"' }]))}>`;
     }
     return whole;
-  });
+  }) + html.slice(end);
 
   return { html: out, changes, warnings };
 }

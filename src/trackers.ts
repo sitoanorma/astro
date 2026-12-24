@@ -13,6 +13,8 @@ export interface Tracker {
   inline?: RegExp[];
   /** Iframe: confronto sull'attributo src. */
   iframe?: RegExp[];
+  /** Immagini pixel, di solito dentro <noscript>: confronto sull'attributo src. */
+  pixel?: RegExp[];
 }
 
 const GOOGLE = { provider: 'Google Ireland Ltd', country: 'IE', transfer: 'US (Data Privacy Framework)', policy: 'https://policies.google.com/privacy' };
@@ -25,6 +27,7 @@ export const TRACKERS: Tracker[] = [
     service: { name: 'Google Tag Manager', purpose: 'Caricamento dei tag di terze parti configurati nel contenitore.', ...GOOGLE },
     src: [/googletagmanager\.com\/gtm\.js/i],
     inline: [/googletagmanager\.com\/gtm\.js/i],
+    iframe: [/googletagmanager\.com\/ns\.html/i],
   },
   {
     id: 'google-analytics',
@@ -38,8 +41,8 @@ export const TRACKERS: Tracker[] = [
         { name: '_ga_*', duration: '2 anni' },
       ],
     },
-    src: [/googletagmanager\.com\/gtag\/js\?[^"']*id=G-/i, /google-analytics\.com\/(analytics|ga)\.js/i],
-    inline: [/gtag\(\s*['"]config['"]\s*,\s*['"]G-/i, /gtag\(\s*['"]js['"]/i],
+    src: [/googletagmanager\.com\/gtag\/js\?[^"']*id=GT?-/i, /google-analytics\.com\/(analytics|ga)\.js/i],
+    inline: [/gtag\(\s*['"]config['"]\s*,\s*['"]GT?-/i, /gtag\(\s*['"]js['"]/i],
   },
   {
     id: 'google-ads',
@@ -47,6 +50,7 @@ export const TRACKERS: Tracker[] = [
     service: { name: 'Google Ads', purpose: 'Misura delle conversioni e pubblicità.', ...GOOGLE },
     src: [/googletagmanager\.com\/gtag\/js\?[^"']*id=(AW|DC)-/i, /googleadservices\.com/i, /googlesyndication\.com/i],
     inline: [/gtag\(\s*['"]config['"]\s*,\s*['"](AW|DC)-/i],
+    pixel: [/googleadservices\.com\/pagead\/conversion\//i, /[./]doubleclick\.net\//i],
   },
   {
     id: 'meta-pixel',
@@ -54,6 +58,7 @@ export const TRACKERS: Tracker[] = [
     service: { name: 'Meta Pixel', purpose: 'Misura delle conversioni e pubblicità su Facebook e Instagram.', ...META, cookies: [{ name: '_fbp', duration: '3 mesi' }] },
     src: [/connect\.facebook\.net\/[^"']*\/fbevents\.js/i],
     inline: [/connect\.facebook\.net\/[^"']*\/fbevents\.js/i, /\bfbq\(\s*['"]init['"]/i],
+    pixel: [/[./]facebook\.com\/tr(\/|\?|$)/i],
   },
   {
     id: 'hotjar',
@@ -75,6 +80,7 @@ export const TRACKERS: Tracker[] = [
     service: { name: 'LinkedIn Insight Tag', purpose: 'Misura delle conversioni e pubblicità su LinkedIn.', provider: 'LinkedIn Ireland Unlimited Company', country: 'IE', transfer: 'US (Data Privacy Framework)', policy: 'https://www.linkedin.com/legal/privacy-policy' },
     src: [/snap\.licdn\.com/i],
     inline: [/snap\.licdn\.com/i, /_linkedin_partner_id/i],
+    pixel: [/px\.ads\.linkedin\.com\//i],
   },
   {
     id: 'tiktok-pixel',
@@ -93,7 +99,7 @@ export const TRACKERS: Tracker[] = [
     id: 'youtube',
     category: 'marketing',
     service: { name: 'YouTube', purpose: 'Video incorporati.', ...GOOGLE },
-    iframe: [/(^|\/\/)(www\.)?youtube(-nocookie)?\.com\/embed\//i],
+    iframe: [/(^|\/\/)(www\.|m\.)?youtube(-nocookie)?\.com\/embed\//i],
   },
   {
     id: 'vimeo',
@@ -105,7 +111,7 @@ export const TRACKERS: Tracker[] = [
     id: 'google-maps',
     category: 'preferences',
     service: { name: 'Google Maps', purpose: 'Mappe incorporate.', ...GOOGLE },
-    iframe: [/google\.[a-z.]+\/maps\/embed/i, /maps\.google\.[a-z.]+\/maps/i],
+    iframe: [/google\.[a-z.]+\/maps(\/embed|\/d\/|\?)/i, /maps\.google\.[a-z.]+\/maps/i],
   },
 ];
 

@@ -126,12 +126,16 @@ con i servizi di `banner.services` più quelli trovati nel sito, e stampa un rie
 Dalle pagine spariscono anche i `<link>` con `preconnect`, `dns-prefetch`, `preload`, `prefetch` e `modulepreload` verso questi
 servizi: il browser li contatterebbe prima della scelta. Per tenerne uno aggiungi `data-automark="off"`.
 
+Si bloccano anche gli iframe e le immagini pixel dentro `<noscript>`: senza JavaScript il visitatore non può scegliere, quindi il
+fornitore non viene contattato.
+
 Restano come sono:
 
-- gli elementi che hanno già `data-legal-category`, quelli con `data-automark="off"`, il contenuto di `<noscript>` e dei
+- gli elementi che hanno già `data-legal-category`, quelli con `data-automark="off"`, i
   commenti, gli script con un `type` che non è JavaScript (per esempio JSON-LD);
 - gli script inline che contengono anche il default di Consent Mode (`gtag('consent', 'default', …)`): bloccarli
-  ritarderebbe il default. Il log lo segnala; separa il default dal tag.
+  ritarderebbe il default. Il log lo segnala; separa il default dal tag. Vale per GA4 e Google Ads: con un altro fornitore nello
+  stesso script (Tag Manager, Meta, Clarity…) si blocca.
 
 Tracker in più o categorie diverse:
 
@@ -229,7 +233,7 @@ import '@sitoanorma/embed/css';
 <Embed provider="maps" q="Piazza del Duomo, Milano" title="Dove siamo" category="preferences" />
 ```
 
-Proprietà: `provider`, `videoId`, `src`, `q`, `title`, `category`, `poster`, `aspect`, `class`.
+Proprietà: `provider`, `videoId`, `src`, `q`, `title`, `category`, `service`, `poster`, `aspect`, `start`, `lang`, `class`. Le mappe chiedono `preferences` se `category` manca.
 
 ## API
 

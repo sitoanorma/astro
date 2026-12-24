@@ -34,6 +34,6 @@ export function hintBlocker(table: Tracker[]): (rel: string, url: string) => boo
     if (!HINT.test(rel)) return false;
     const host = hostOf(url);
     if (!host) return false;
-    return hosts.some((h) => host === h || host.endsWith(`.${h}`)) || table.some((t) => [...(t.src ?? []), ...(t.iframe ?? [])].some((re) => re.test(url)));
+    return hosts.some((h) => host === h || host.endsWith(`.${h}`)) || table.some((t) => [...(t.src ?? []), ...(t.iframe ?? [])].some((re) => ((re.lastIndex = 0), re.test(url))));
   };
 }

@@ -10,16 +10,22 @@ interface Props {
   /** Ricerca per Google Maps. */
   q?: string;
   title: string;
+  /** Predefinita: preferences per le mappe (come nella tabella dei servizi), marketing per il resto. */
   category?: 'preferences' | 'analytics' | 'marketing';
+  /** Id del servizio (data-legal-service) per i contenuti generic, da elencare in banner.services. */
+  service?: string;
   poster?: string;
   /** Proporzioni, es. "16/9". */
   aspect?: string;
+  /** Secondo da cui partire (YouTube, Vimeo). */
+  start?: number;
+  lang?: string;
   class?: string;
 }
 
-const { provider, videoId, src, q, title, category, poster, aspect, class: cls } = Astro.props;
+const { provider, videoId, src, q, title, category, service, poster, aspect, start, lang, class: cls } = Astro.props;
 ---
-<sa-embed provider={provider} video-id={videoId} src={src} q={q} title={title} category={category} poster={poster} aspect={aspect} class={cls}><slot /></sa-embed>
+<sa-embed provider={provider} video-id={videoId} src={src} q={q} title={title} category={category ?? (provider === 'maps' ? 'preferences' : undefined)} data-legal-service={service} poster={poster} aspect={aspect} start={start} lang={lang} class={cls}><slot /></sa-embed>
 <script>
   import '@sitoanorma/embed';
 </script>

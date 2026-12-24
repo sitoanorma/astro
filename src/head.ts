@@ -47,7 +47,8 @@ export const INIT_MODULE = `import { init } from '@sitoanorma/cookie-banner';
 /** Elemento JSON della dichiarazione dei servizi (SPEC, "Dichiarazione dei servizi"). */
 export function declarationTag(services: Service[], updated?: string): string {
   const d: Record<string, unknown> = { v: '0.1' };
-  if (updated) d.updated = updated;
+  // Solo una data: una versione come "v3" non deve stare in `updated` (SPEC, sezione 12).
+  if (updated && /^\d{4}-\d{2}-\d{2}$/.test(updated)) d.updated = updated;
   d.services = services;
   return `<script type="application/json" data-legal="cookie-declaration">${safeJson(d)}</script>`;
 }

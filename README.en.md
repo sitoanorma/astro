@@ -129,12 +129,16 @@ It then writes the service declaration (`<script type="application/json" data-le
 `<link>` tags with `preconnect`, `dns-prefetch`, `preload`, `prefetch` and `modulepreload` to these services are removed too:
 the browser would contact them before the choice. To keep one, add `data-automark="off"`.
 
+Iframes and pixel images inside `<noscript>` are blocked too: without JavaScript the visitor cannot choose, so the provider is
+not contacted.
+
 Left unchanged:
 
-- elements that already have `data-legal-category`, those with `data-automark="off"`, the content of `<noscript>` and of
+- elements that already have `data-legal-category`, those with `data-automark="off"`,
   comments, scripts whose `type` is not JavaScript (for example JSON-LD);
 - inline scripts that also contain the Consent Mode default (`gtag('consent', 'default', …)`): blocking them would delay
-  the default. The log reports it; split the default from the tag.
+  the default. The log reports it; split the default from the tag. This applies to GA4 and Google Ads: with another provider in
+  the same script (Tag Manager, Meta, Clarity…) it is blocked.
 
 Extra trackers or different categories:
 
@@ -228,7 +232,7 @@ import '@sitoanorma/embed/css';
 <Embed provider="maps" q="Piazza del Duomo, Milano" title="Where we are" category="preferences" />
 ```
 
-Props: `provider`, `videoId`, `src`, `q`, `title`, `category`, `poster`, `aspect`, `class`.
+Props: `provider`, `videoId`, `src`, `q`, `title`, `category`, `service`, `poster`, `aspect`, `start`, `lang`, `class`. Maps ask for `preferences` when `category` is missing.
 
 ## API
 
