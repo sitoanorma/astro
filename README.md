@@ -252,5 +252,5 @@ responsabilità del titolare del sito.
 
 ## Licenza
 
-[PolyForm Shield 1.0.0](LICENSE) © [Magazzini UFO](https://magazziniufo.it): codice visibile, uso libero nei propri siti e in quelli dei clienti, anche per
+[PolyForm Shield 1.0.0](LICENSE) © EDX Media SRLS: codice visibile, uso libero nei propri siti e in quelli dei clienti, anche per
 lavoro. Non si può usare per realizzare un prodotto concorrente, nemmeno gratuito.
